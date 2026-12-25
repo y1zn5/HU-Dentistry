@@ -7,13 +7,12 @@ import {
   Link,
   useNavigate,
   useParams,
-  useLocation,
+  Navigate,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  Landmark,
   Globe2,
-  LockKeyhole,
+  Camera,
   Search,
   ArrowRight,
   ShieldCheck,
@@ -25,17 +24,30 @@ import {
 import { t, ar, useData, Facts, label, Button, Notice } from "./common";
 import { codeSchema } from "../../shared/rules";
 import "./style.css";
-const Admin = lazy(() => import("./Admin"));
+const staff = import.meta.env.DEV
+  ? location.hostname === "admin.localhost"
+  : import.meta.env.MODE === "staff";
+const Admin = staff ? lazy(() => import("./Admin")) : null;
+document.title =
+  (staff
+    ? t("Staff portal", "بوابة الموظفين")
+    : t("Certificate Verification", "التحقق من الشهادات")) + " | HU-Dentistry";
+const QRScanner = lazy(() => import("./QRScanner"));
 const client = new QueryClient({
   defaultOptions: { queries: { gcTime: 0, retry: false } },
 });
 function Header() {
-  const admin = useLocation().pathname.startsWith("/admin");
   return (
     <header>
       <div className="wrap flex items-center justify-between gap-3">
         <Link to="/" className="brand">
-          <Landmark aria-hidden size={37} />
+          <img
+            className="faculty-logo"
+            src="/dentistry.jpg"
+            alt=""
+            width="72"
+            height="72"
+          />
           <div>
             {t("The Hashemite University", "الجامعة الهاشمية")}
             <small>{t("Faculty of Dentistry", "كلية طب الأسنان")}</small>
@@ -52,14 +64,6 @@ function Header() {
             <Globe2 size={17} />
             {t("العربية", "English")}
           </Button>
-          <Button asChild variant="outline">
-            <Link to={admin ? "/" : "/admin"}>
-              {admin ? <ShieldCheck size={16} /> : <LockKeyhole size={16} />}{" "}
-              {admin
-                ? t("Verification", "التحقق")
-                : t("Staff login", "دخول الموظفين")}
-            </Link>
-          </Button>
         </div>
       </div>
     </header>
@@ -69,6 +73,13 @@ function Portal() {
   const nav = useNavigate(),
     { code } = useParams(),
     [error, set] = useState("");
+  const [scanning, scan] = useState(false);
+  const verify = (id: string) => {
+    scan(false);
+    set("");
+    client.removeQueries({ queryKey: ["/public/verify/" + id] });
+    nav("/verify/" + id);
+  };
   return (
     <main className="portal">
       <div className="hero">
@@ -101,10 +112,7 @@ function Portal() {
                     "أدخل رقم الشهادة كاملاً شاملاً السنة والرمز المكون من 16 خانة.",
                   ),
             );
-            if (v.success) {
-              client.removeQueries({ queryKey: ["/public/verify/" + v.data] });
-              nav("/verify/" + v.data);
-            }
+            if (v.success) verify(v.data);
           }}
         >
           <label htmlFor="code">{label("code")}</label>
@@ -123,6 +131,15 @@ function Portal() {
                 maxLength={60}
               />
             </div>
+            <Button
+              type="button"
+              className="scan-button"
+              variant="outline"
+              onClick={() => scan(true)}
+            >
+              <Camera size={21} />
+              {t("Scan QR", "مسح الرمز")}
+            </Button>
             <Button>
               {t("Verify Certificate", "تحقق من الشهادة")}
               <ArrowRight size={19} className="rtl:rotate-180" />
@@ -139,6 +156,11 @@ function Portal() {
             </small>
           )}
         </form>
+        {scanning && (
+          <Suspense fallback={<Notice busy />}>
+            <QRScanner onClose={() => scan(false)} onCode={verify} />
+          </Suspense>
+        )}
         {code ? (
           <Result code={code} />
         ) : (
@@ -257,12 +279,18 @@ function App() {
     <>
       <Header />
       <Suspense fallback={<Notice busy />}>
-        <Routes>
-          <Route path="/" element={<Portal />} />
-          <Route path="/verify/:code" element={<Portal />} />
-          <Route path="/admin/*" element={<Admin />} />
-          <Route path="*" element={<Link to="/">HU-Dentistry</Link>} />
-        </Routes>
+        {Admin ? (
+          <Routes>
+            <Route path="/admin/*" element={<Admin />} />
+            <Route path="*" element={<Navigate replace to="/admin" />} />
+          </Routes>
+        ) : (
+          <Routes>
+            <Route path="/" element={<Portal />} />
+            <Route path="/verify/:code" element={<Portal />} />
+            <Route path="*" element={<Navigate replace to="/" />} />
+          </Routes>
+        )}
       </Suspense>
       <footer>
         <div className="wrap flex justify-between">

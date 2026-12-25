@@ -30,8 +30,16 @@ import { Bulk, BatchList } from "./Bulk";
 import axios from "axios";
 function Login() {
   const a = useAction();
+  const policy = useData<{ localAdmin: boolean }>("/auth/options");
+  const [name, setName] = useState<string>();
+  if (!policy.data)
+    return <Notice busy={policy.isLoading} error={policy.error} />;
+  const login = name ?? (policy.data.localAdmin ? "admin" : "");
+  const local =
+    policy.data.localAdmin &&
+    (!login.trim() || login.trim().toLowerCase() === "admin");
   return (
-    <main>
+    <main className="staff-background">
       <form
         className="login panel"
         onSubmit={(e) => {
@@ -41,23 +49,32 @@ function Login() {
         }}
       >
         <h2>{t("Staff login", "دخول الموظفين")}</h2>
-        {["login", "password", "token"].map((k) => (
-          <label key={k}>
-            {label(k)}
-            <input
-              required
-              name={k}
-              autoComplete={
-                k === "token"
-                  ? "one-time-code"
-                  : k === "login"
-                    ? "username"
-                    : "current-password"
-              }
-              type={k === "password" ? "password" : "text"}
-            />
-          </label>
-        ))}
+        {(local ? ["login", "password"] : ["login", "password", "token"]).map(
+          (k) => (
+            <label key={k}>
+              {label(k)}
+              <input
+                required
+                name={k}
+                {...(k === "login"
+                  ? {
+                      value: login,
+                      onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                        setName(e.target.value),
+                    }
+                  : {})}
+                autoComplete={
+                  k === "token"
+                    ? "one-time-code"
+                    : k === "login"
+                      ? "username"
+                      : "current-password"
+                }
+                type={k === "password" ? "password" : "text"}
+              />
+            </label>
+          ),
+        )}
         {a.notice}
         <Button disabled={a.busy}>{t("Sign in", "دخول")}</Button>
       </form>

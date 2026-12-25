@@ -16,6 +16,11 @@ test("public verification and Arabic RTL", async ({ page }) => {
   });
   await db.$disconnect();
   await page.goto("/");
+  await expect(page.locator(".faculty-logo")).toBeVisible();
+  await expect(page.locator('a[href*="admin"]')).toHaveCount(0);
+  expect((await page.request.get("/admin")).status()).toBe(404);
+  expect((await page.request.get("/api/v1/auth/me")).status()).toBe(404);
+  await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: ".local/home.png", fullPage: true });
   await page.getByLabel("Certificate ID").fill(c.code.toLowerCase());
   await page.getByRole("button", { name: "Verify Certificate" }).click();
@@ -43,8 +48,8 @@ test("staff registers, previews and submits PDF", async ({ page }) => {
   });
   page.on("pageerror", (e) => console.log(e.message));
   try {
-    await page.goto("/admin");
-    await page.locator("[name=login]").fill(login);
+    await page.goto("http://admin.localhost:5173/");
+    await page.locator("[name=login]").fill(login, { timeout: 10000 });
     await page.locator("[name=password]").fill(password);
     await page.locator("[name=token]").fill(secret.generate());
     await page.getByText("Sign in").click();
@@ -53,13 +58,11 @@ test("staff registers, previews and submits PDF", async ({ page }) => {
       .click({ timeout: 10000 });
     const doc = await PDFDocument.create();
     doc.addPage([900, 600]).drawText("Fictional example", { x: 100, y: 420 });
-    await page
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "sample.pdf",
-        mimeType: "application/pdf",
-        buffer: Buffer.from(await doc.save()),
-      });
+    await page.locator("input[type=file]").setInputFiles({
+      name: "sample.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    });
     await page.locator("[name=name]").fill("Fictional example");
     await page.locator("[name=title]").fill("Sample document");
     await page.locator("[name=type]").selectOption("Other");

@@ -1,18 +1,42 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 :root {
   font:
     16px/1.55 "Segoe UI",
     Arial,
     sans-serif;
-  color: #30243c;
+  color: #341d20;
   background: #faf9f6;
-  --wine: #812344;
-  --plum: #2e193f;
-  --gold: #c59c5c;
-  --line: #e3dee5;
+  --wine: #b51224;
+  --deep-red: #790814;
+  --gold: #e12a36;
+  --line: #e9dddc;
 }
-:root[dir="rtl"] {
-  font-family: Tahoma, Arial, sans-serif;
+:root[dir="rtl"],
+[dir="rtl"]
+  :is(
+    .brand,
+    .brand small,
+    h1,
+    h2,
+    button,
+    select,
+    textarea,
+    input:not([dir="ltr"])
+  ) {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+}
+[dir="rtl"] :is(h1, h2) {
+  font-weight: 700;
+  line-height: 1.4;
+}
+[dir="rtl"] .hero p {
+  line-height: 1.8;
+}
+[dir="rtl"] .brand {
+  line-height: 1.5;
 }
 #root {
   min-height: 100vh;
@@ -40,11 +64,17 @@ header .wrap {
   font:
     bold 22px/1.25 Georgia,
     serif;
-  color: var(--plum);
+  color: var(--deep-red);
 }
-.brand svg {
-  color: var(--wine);
-  stroke-width: 1.55;
+.faculty-logo {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  flex: none;
+}
+header .ghost {
+  border: 1px solid var(--line);
+  color: var(--deep-red);
 }
 .brand small {
   display: block;
@@ -68,17 +98,17 @@ button,
   color: #fff;
 }
 .primary:hover {
-  background: #651633;
+  background: #890b19;
 }
 .secondary {
-  border: 1px solid #d4cbd7;
+  border: 1px solid #decac9;
   background: #fff;
-  color: var(--plum);
+  color: var(--deep-red);
 }
 .ghost:hover,
 .secondary:hover,
 aside a:hover {
-  background: #f6eff3;
+  background: #fff1f0;
 }
 :focus-visible {
   outline: 3px solid #ae8033;
@@ -86,7 +116,7 @@ aside a:hover {
 }
 .hero {
   position: relative;
-  background: var(--plum);
+  background: var(--deep-red);
   color: white;
   overflow: hidden;
   border-top: 3px solid var(--gold);
@@ -94,14 +124,14 @@ aside a:hover {
 .hero:after {
   content: "";
   position: absolute;
-  inset: 18px 0 0 55%;
-  background: url(/portico.svg) left bottom/auto 96% no-repeat;
-  opacity: 0.47;
+  inset: 0;
+  background: url(/faculty.png) center 58% / cover no-repeat;
+  opacity: 0.68;
+  mask-image: linear-gradient(to right, #0001, #0003 34%, #000 75%);
   pointer-events: none;
 }
 [dir="rtl"] .hero:after {
-  inset: 18px 55% 0 0;
-  background-position: right bottom;
+  mask-image: linear-gradient(to left, #0001, #0003 34%, #000 75%);
 }
 .hero .wrap {
   padding: 57px 0 110px;
@@ -116,7 +146,7 @@ aside a:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: #edcf91;
+  color: #ffe2c4;
 }
 .eyebrow:before {
   content: "";
@@ -139,7 +169,7 @@ h1 {
 }
 .hero p {
   font-size: 18px;
-  color: #eee9f1;
+  color: #fff5f2;
   max-width: min(510px, 54%);
 }
 .content {
@@ -177,7 +207,7 @@ h1 {
   position: absolute;
   top: 18px;
   inset-inline-start: 19px;
-  color: #7d7086;
+  color: #827376;
 }
 .search input {
   height: 56px;
@@ -190,7 +220,7 @@ small,
 .result p,
 footer,
 .muted {
-  color: #655f6e;
+  color: #665a5a;
 }
 small {
   font-size: 14px;
@@ -209,14 +239,14 @@ textarea {
   display: block;
   width: 100%;
   min-width: 0;
-  border: 1px solid #cfc7d4;
+  border: 1px solid #d9c9c8;
   padding: 10px 12px;
   border-radius: 6px;
   font:
     normal 15px/1.5 "Segoe UI",
     sans-serif;
   background: white;
-  color: #282133;
+  color: #312021;
 }
 input[type="checkbox"] {
   display: inline;
@@ -274,7 +304,7 @@ h3 {
   border-radius: 10px;
   width: 44px;
   height: 44px;
-  background: #f5e9ee;
+  background: #fce9e9;
   color: var(--wine);
   margin: 3px 0 13px;
 }
@@ -304,7 +334,7 @@ dd {
 }
 dt {
   font-size: 13px;
-  color: #655f6e;
+  color: #665a5a;
 }
 [role="alert"] {
   color: #a21b32;
@@ -328,7 +358,7 @@ aside a {
   border-radius: 6px;
 }
 aside a.active {
-  background: var(--plum);
+  background: var(--deep-red);
   color: white;
 }
 aside svg {
@@ -390,7 +420,7 @@ td {
   border-bottom: 1px solid var(--line);
 }
 th {
-  background: #f1edf3;
+  background: #f8eeee;
   font-size: 13px;
 }
 tr:hover {
@@ -416,7 +446,7 @@ tr:hover {
 .viewer {
   max-height: 78vh;
   overflow: auto;
-  background: #e9e6eb;
+  background: #eee9e8;
   padding: 12px;
   border-radius: 7px;
 }
@@ -439,7 +469,7 @@ tr:hover {
     border: 0;
   }
   .hero:after {
-    opacity: 0.23;
+    opacity: 0.6;
   }
   .steps {
     gap: 32px;
@@ -462,8 +492,9 @@ tr:hover {
   .brand small {
     font-size: 12px;
   }
-  .brand svg {
-    width: 28px;
+  .faculty-logo {
+    width: 54px;
+    height: 54px;
   }
   header .secondary,
   header .ghost {
@@ -477,8 +508,11 @@ tr:hover {
   .hero .wrap {
     padding: 42px 0 90px;
   }
-  .hero:after {
-    opacity: 0.12;
+  .hero:after,
+  [dir="rtl"] .hero:after {
+    opacity: 0.4;
+    mask-image: linear-gradient(to bottom, #0006, #0009 55%, #000);
+    background-position: 68% center;
   }
   .hero p {
     font-size: 16px;
@@ -539,5 +573,127 @@ tr:hover {
   .row > * {
     max-width: 100%;
     overflow-wrap: anywhere;
+  }
+}
+.brand {
+  color: var(--deep-red);
+}
+.hero {
+  background: linear-gradient(120deg, #710711, #970f20);
+}
+[dir="rtl"] .hero {
+  background: linear-gradient(120deg, #970f20, #710711);
+}
+.staff-background {
+  background:
+    linear-gradient(120deg, rgba(90, 4, 14, 0.94), rgba(154, 10, 24, 0.73)),
+    url(/faculty.png) center/cover;
+  display: grid;
+  place-items: center;
+  padding: 36px 0;
+}
+.staff-background .login {
+  margin: 0;
+  border-top: 5px solid var(--wine);
+  padding: clamp(22px, 4vw, 38px);
+  box-shadow: 0 12px 46px #3704084d;
+}
+.login h2 {
+  color: var(--deep-red);
+  font-weight: 700;
+}
+.login .primary {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.login input {
+  margin-top: 6px;
+}
+.login input:focus-visible,
+.search input:focus-visible {
+  outline-color: var(--wine);
+}
+.scan-button,
+.scan-file {
+  color: var(--wine);
+  border: 1px solid #d9abaa;
+  background: #fff9f8;
+  white-space: nowrap;
+}
+.scan-button:hover,
+.scan-file:hover {
+  background: #fbe8e7;
+}
+.scanner {
+  margin: auto;
+  width: min(94vw, 490px);
+  max-height: 92dvh;
+  overflow: auto;
+  border-radius: 16px;
+  padding: 24px;
+  color: #341d20;
+}
+.scanner::backdrop {
+  background: #250507ad;
+}
+.scanner h2 {
+  font-size: 25px;
+  margin: 0;
+  color: var(--deep-red);
+}
+.scanner p {
+  margin: 12px 0;
+  font-size: 15px;
+}
+.scanner video {
+  display: block;
+  width: 100%;
+  max-height: 45dvh;
+  background: #1a1011;
+  border-radius: 10px;
+  object-fit: contain;
+  min-height: 170px;
+}
+.scan-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  min-height: 48px;
+  position: relative;
+  cursor: pointer;
+  border-radius: 6px;
+  margin-top: 18px;
+}
+.scan-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.scan-file:focus-within {
+  outline: 2px solid var(--wine);
+}
+@media (max-width: 960px) {
+  .entry {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+  }
+  .search {
+    grid-column: 1/-1;
+  }
+  .entry .primary,
+  .entry .scan-button {
+    min-height: 48px;
+    font-size: 14px;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .entry {
+    grid-template-columns: 1fr;
   }
 }

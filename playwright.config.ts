@@ -9,6 +9,10 @@ export default defineConfig({
   },
   webServer: [
     { command: "npm run api", url: "http://127.0.0.1:3000/api/v1/health" },
-    { command: "npm run dev", url: "http://localhost:5173" },
+    {
+      command: "npm run dev",
+      url: "http://localhost:5173",
+      reuseExistingServer: process.env.REUSE_VITE === "1",
+    },
   ],
 });

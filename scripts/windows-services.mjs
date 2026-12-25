@@ -37,7 +37,10 @@ if (process.argv[2] === "stop") {
     // Give PostgreSQL a hidden console that its workers can inherit.
     // A detached process without a console lets Windows create one per worker.
     const launch = spawnSync(
-      resolve(process.env.SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"),
+      resolve(
+        process.env.SystemRoot,
+        "System32/WindowsPowerShell/v1.0/powershell.exe",
+      ),
       [
         "-NoProfile",
         "-NonInteractive",
@@ -60,7 +63,12 @@ if (process.argv[2] === "stop") {
     );
     if (launch.status !== 0) throw launch.error || new Error(launch.stderr);
   }
-  if (!existsSync(".local/db/postmaster.pid"))
+  if (
+    spawnSync(pg + "/pg_ctl.exe", ["-D", ".local/db", "status"], {
+      windowsHide: true,
+      stdio: "ignore",
+    }).status === 3
+  )
     start(
       pg + "/postgres.exe",
       ["-D", ".local/db", "-p", "55439", "-h", "127.0.0.1"],

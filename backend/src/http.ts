@@ -14,6 +14,8 @@ import {
   db,
   redis,
   env,
+  staffOrigin,
+  staffHost,
   prod,
   otp,
   ensure,
@@ -39,9 +41,21 @@ app.use(
       "X-Robots-Tag": "noindex, nofollow",
     });
     res.locals.request = randomUUID();
+    const publicRequest =
+      req.method === "GET" &&
+      (req.path === "/api/v1/health" ||
+        /^\/api\/v1\/public\/verify\/[^/]+$/.test(req.path));
+    const localDocs =
+      !prod && (req.path.startsWith("/docs") || req.path === "/openapi.json");
+    if (
+      !publicRequest &&
+      !localDocs &&
+      req.get("host")?.toLowerCase() !== staffHost
+    )
+      throw new Problem("Not found", 404);
     if (
       req.method !== "GET" &&
-      (req.get("origin") !== env.ORIGIN || req.get("x-hu") !== "1")
+      (req.get("origin") !== staffOrigin || req.get("x-hu") !== "1")
     )
       throw new Problem("Origin check failed", 403);
     next();
@@ -161,33 +175,58 @@ route("get", "/public/verify/:code", "public", async (r) => {
   });
   return result;
 });
+// Password-only access is opt-in for one local development account.
+const localDatabase = new URL(env.DATABASE_URL);
+const localAdminId =
+  !prod &&
+  staffOrigin === "http://admin.localhost:5173" &&
+  localDatabase.hostname === "127.0.0.1" &&
+  localDatabase.pathname === "/hu_dev"
+    ? process.env.LOCAL_ADMIN_ID
+    : undefined;
+function localLogin(r: Request) {
+  return Boolean(localAdminId && r.socket.remoteAddress === "127.0.0.1");
+}
+route("get", "/auth/options", "public", async (r) => ({
+  localAdmin: localLogin(r),
+}));
 route("post", "/auth/login", "public", async (r, s) => {
   await limit("login:" + r.ip, 15, 300);
   const credentials = z
     .object({
       login,
       password: z.string().max(128),
-      token: z.string().regex(/^\d{6}$/),
+      token: z
+        .string()
+        .regex(/^\d{6}$/)
+        .optional(),
     })
     .parse(r.body);
   await limit("user:" + digest(credentials.login), 10, 300);
   const user = await db.employee.findUnique({
     where: { login: credentials.login },
   });
+  const passwordOnly =
+    localLogin(r) &&
+    user?.id === localAdminId &&
+    user?.login === "admin" &&
+    user.role === "Super";
   if (
     !user?.enabled ||
     !(await argon.verify(user.hash, credentials.password)) ||
-    otp(user.login, user.secret).validate({
-      token: credentials.token,
-      window: 1,
-    }) === null ||
-    !(await redis.set(
-      "otp:" + digest(user.id + credentials.token),
-      "1",
-      "EX",
-      100,
-      "NX",
-    ))
+    (!passwordOnly &&
+      (!credentials.token ||
+        otp(user.login, user.secret).validate({
+          token: credentials.token,
+          window: 1,
+        }) === null ||
+        !(await redis.set(
+          "otp:" + digest(user.id + credentials.token),
+          "1",
+          "EX",
+          100,
+          "NX",
+        ))))
   ) {
     await audit(db, undefined, "Login failed", undefined, s.locals.request);
     throw new Problem("Invalid credentials", 401);

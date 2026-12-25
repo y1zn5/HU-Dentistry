@@ -1,12 +1,13 @@
 # API v1
 
-Use /api/v1 under the portal origin. Development Swagger UI is available directly at http://127.0.0.1:3000/docs and its route inventory at /openapi.json. Interactive writes must originate from the configured frontend origin. The server requires Origin and X-HU with value 1 on writes, plus the HttpOnly hu cookie after login. Never put credentials in URLs. Error responses have an error string. Access failures return 401/403, conflicts 409, validation errors 400, throttling 429 and capacity limits 503.
+Use /api/v1 under the matching portal origin. Only GET /public/verify/{code} is exposed on the public site. Employee endpoints require the admin subdomain and writes require its exact origin. Health checks use the internal service address. Development Swagger UI is available directly at http://127.0.0.1:3000/docs and its route inventory at /openapi.json. Interactive writes must originate from the configured staff origin. The server requires Origin and X-HU with value 1 on writes, plus the HttpOnly hu cookie after login. Never put credentials in URLs. Error responses have an error string. Access failures return 401/403, conflicts 409, validation errors 400, throttling 429 and capacity limits 503.
 
 |Method and path|Permission|Input and output|
 |---|---|---|
 |GET /health|Public|PostgreSQL and Redis check|
 |GET /public/verify/{code}|Public|Status and, only for Valid, approved fields|
-|POST /auth/login|Public|JSON login, password and six-digit token. Sets session cookie|
+|GET /auth/options|Staff host before login|Returns localAdmin for the isolated development account only|
+|POST /auth/login|Staff host before login|JSON login, password and six-digit token (omitted for the configured local development admin only). Sets session cookie|
 |GET /auth/me|Employee|Login, grants, types, policy|
 |POST /auth/logout|Employee|Invalidate current session|
 |GET /certificates|Employee|q for ID or name, type, qualification, graduation, issued, state, batch, page. Returns items and count. Reports permission required for format=csv or xlsx, limited to current 20-row page|

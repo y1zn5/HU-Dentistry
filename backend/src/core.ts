@@ -30,6 +30,10 @@ if (
       !new URL(env.DATABASE_URL).password))
 )
   throw Error("Invalid origin or credentials");
+const staffUrl = new URL(env.ORIGIN);
+staffUrl.hostname = "admin." + staffUrl.hostname;
+export const staffOrigin = staffUrl.origin;
+export const staffHost = staffUrl.host;
 export const db = new PrismaClient(),
   log = pino(),
   redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2 });

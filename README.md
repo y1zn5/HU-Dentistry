@@ -14,7 +14,7 @@ npm.cmd run worker
 npm.cmd run dev
 ```
 
-Open [the local portal](http://localhost:5173/) or [staff login](http://localhost:5173/admin). The verification URL uses https://example.invalid for safety. Test /verify/{code} locally. QR codes issued in development intentionally have no live destination.
+Open [the local portal](http://localhost:5173/) or [staff login](http://admin.localhost:5173/). The verification URL uses https://example.invalid for safety. Test /verify/{code} locally. QR codes issued in development intentionally have no live destination.
 
 ## Fresh checkout
 
@@ -28,11 +28,11 @@ npm run generate
 npm run migrate
 ```
 
-The generator refuses to overwrite an existing .env. It generates random development secrets and a loopback configuration matching .env.example. Wait for PostgreSQL to become healthy before migrating. Use a fresh volume on first setup. Start API, worker and Vite as above. A shared package manifest and lockfile serve both applications. Production runs the strict TypeScript backend via Node with tsx. Vite outputs static assets under frontend/dist.
+The generator refuses to overwrite an existing .env. It generates random development secrets and a loopback configuration matching .env.example. Wait for PostgreSQL to become healthy before migrating. Use a fresh volume on first setup. Start API, worker and Vite as above. A shared package manifest and lockfile serve both applications. Production runs the strict TypeScript backend via Node with tsx. Vite outputs separate bundles under frontend/dist/public and frontend/dist/staff. The verification host serves only the former. Use admin.localhost for staff access in a browser that supports loopback subdomains.
 
 ## First administrator
 
-No default credentials or active development accounts are supplied. Use a trusted private terminal. Choose a unique login and a 14–128 character password from a password manager. The credential prompt avoids putting the password in shell history.
+Fresh checkouts have no built-in passwords. The existing local workspace has a separately provisioned admin account. Its password is not stored in source control. The ignored local .env can specify LOCAL_ADMIN_ID to enable password-only login for that single Super account named admin on loopback hu_dev at admin.localhost:5173. Production and other employees still require TOTP. To restore TOTP for the local account, perform operator recovery to enroll the authenticator, remove LOCAL_ADMIN_ID and restart the API. Use a trusted private terminal. Choose a unique login and a 14–128 character password from a password manager. The credential prompt avoids putting the password in shell history.
 
 ```powershell
 $credential = Get-Credential -UserName "employee.login" -Message "Create first HU-Dentistry administrator"

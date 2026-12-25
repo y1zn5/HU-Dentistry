@@ -5,7 +5,16 @@ import { randomUUID } from "node:crypto";
 import argon from "argon2";
 import sharp from "sharp";
 import { app } from "../src/routes";
-import { db, redis, otp, encrypt, env, identifier } from "../src/core";
+import {
+  staffHost,
+  staffOrigin,
+  db,
+  redis,
+  otp,
+  encrypt,
+  env,
+  identifier,
+} from "../src/core";
 import { allocate } from "../src/records";
 import { queue } from "../src/batches";
 import { initial, codeSchema } from "../../shared/rules";
@@ -22,10 +31,17 @@ const post = (path: string, cookie = "") =>
   http
     .post(api + path)
     .set("Cookie", cookie)
-    .set("Origin", env.ORIGIN)
+    .set("Host", staffHost)
+    .set("Origin", staffOrigin)
     .set("X-HU", "1");
 const get = (path: string, cookie = "") =>
-  http.get(api + path).set("Cookie", cookie);
+  http
+    .get(api + path)
+    .set(
+      "Host",
+      path.startsWith("/public/") ? new URL(env.ORIGIN).host : staffHost,
+    )
+    .set("Cookie", cookie);
 const names: string[] = [];
 async function account(role: string) {
   const login = randomUUID(),
@@ -96,7 +112,21 @@ it("registers in parallel, protects private files, issues, replaces and revokes"
     issued: "2026-01-01",
     student: "PRIVATE",
   };
-  await http.post(api + "/certificates").expect(403);
+  await http
+    .post(api + "/certificates")
+    .set("Host", staffHost)
+    .expect(403);
+  await http
+    .get(api + "/auth/me")
+    .set("Host", new URL(env.ORIGIN).host)
+    .set("Cookie", officer)
+    .expect(404);
+  await http
+    .post(api + "/auth/login")
+    .set("Host", staffHost)
+    .set("Origin", env.ORIGIN)
+    .set("X-HU", "1")
+    .expect(403);
   await get("/certificates").expect(401);
   const ref = await post("/references", officer)
     .attach("file", data, "layout.png")

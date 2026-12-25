@@ -2,11 +2,11 @@
 
 ## Verify a document
 
-Open the portal on the agreed university domain. Enter the whole printed ID or scan the QR with the phone camera and check the destination domain. The Arabic control switches direction and language. Compare the holder, title, type and dates to the presented document. A genuine link can be copied. A pending, expired, revoked, replaced or missing result cannot confirm current validity. Contact the issuing faculty through an independently known channel if details differ.
+Open the portal on the agreed university domain. Enter the whole printed ID or select Scan QR. Grant camera access or choose a photo. The browser decodes frames locally and submits only the certificate ID to the current verification site. Camera capture requires HTTPS or a trusted local development origin. If using a separate phone camera, check the destination domain. The Arabic control switches direction and language. Compare the holder, title, type and dates to the presented document. A genuine link can be copied. A pending, expired, revoked, replaced or missing result cannot confirm current validity. Contact the issuing faculty through an independently known channel if details differ.
 
 ## Prepare a certificate
 
-1. Sign in at /admin with the assigned account and current authenticator code. The dashboard reflects stored records. Use All Certificates to search or export the current page if permitted.
+1. Sign in on the dedicated admin subdomain (locally http://admin.localhost:5173/) with the assigned account and current authenticator code. The dashboard reflects stored records. Use All Certificates to search or export the current page if permitted.
 2. Choose Add Certificate. Drop one finished, unsigned, single-page PDF or ordinary 8-bit sRGB PNG/JPEG. Prefer PDF. Get a clean export from the designer if the file has signatures, forms, annotations, scripts or encryption. Keep the original with the designer.
 3. Transcribe the actual metadata. Use the appropriate type. Fields marked with an asterisk are required. Private fields stay off public results. Register to allocate a permanent code. Use Edit metadata before submitting. A change of issue year needs a fresh registration.
 4. In the Certificate Stamping Tool, inspect the original, move only the ID and QR into empty reserved areas and drag the QR corner to resize. Coordinates appear as percentages. X, font and QR size use width. Y uses height. Adjust text style and background for contrast. Zoom and pan with the scroll bars or trackpad. Avoid corners, logos, signatures and text. The QR is fixed black on white with a quiet zone.
