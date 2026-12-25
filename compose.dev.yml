@@ -1,0 +1,15 @@
+services:
+  database:
+    image: postgres:17-alpine
+    ports: ["127.0.0.1:55439:5432"]
+    environment:
+      POSTGRES_USER: hu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: hu_test
+    volumes: ["devpg:/var/lib/postgresql/data","./scripts/dev-init.sql:/docker-entrypoint-initdb.d/dev-init.sql:ro"]
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:56389:6379"]
+    command: [redis-server, --requirepass, "${REDIS_PASSWORD:?required}"]
+volumes:
+  devpg:

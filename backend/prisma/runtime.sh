@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+psql -v ON_ERROR_STOP=1 -v pass="$RUNTIME_PASSWORD" --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+CREATE ROLE hu_runtime LOGIN PASSWORD :'pass' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+SQL

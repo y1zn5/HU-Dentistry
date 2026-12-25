@@ -1,0 +1,17 @@
+node_modules
+.local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.dump
+*.backup
+private
+dist
+redis.zip
+test-results
+playwright-report
+*.log
+dean_img.gif

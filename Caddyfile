@@ -1,0 +1,19 @@
+{$DOMAIN} {
+ header {
+  Referrer-Policy "no-referrer"
+  X-Robots-Tag "noindex, nofollow"
+  X-Content-Type-Options "nosniff"
+  Strict-Transport-Security "max-age=31536000"
+  Cache-Control "no-store"
+  Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+ }
+ request_body {
+  max_size 52MB
+ }
+ handle /api/* {
+  reverse_proxy backend:3000
+ }
+ handle {
+  reverse_proxy frontend:80
+ }
+}

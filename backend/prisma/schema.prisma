@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum State {
+  Draft
+  Pending
+  Active
+  Revoked
+  Replaced
+}
+
+model Role {
+  name      String     @id
+  grants    String[]
+  employees Employee[]
+}
+
+model Employee {
+  id       String        @id @default(uuid()) @db.Uuid
+  login    String        @unique
+  hash     String
+  secret   String
+  enabled  Boolean       @default(true)
+  version  Int           @default(1)
+  role     String
+  policy   Role          @relation(fields: [role], references: [name])
+  prepared Certificate[]
+  presets  Preset[]
+  events   Event[]
+  batches  Batch[]
+}
+
+model Kind {
+  name    String        @id
+  records Certificate[]
+}
+
+model Certificate {
+  id            String       @id @default(uuid()) @db.Uuid
+  code          String       @unique
+  url           String       @unique
+  name          String
+  title         String
+  type          String
+  kind          Kind         @relation(fields: [type], references: [name])
+  qualification String?
+  graduation    String?
+  issued        String
+  expires       String?
+  extra         Json
+  state         State        @default(Draft)
+  revision      Int          @default(0)
+  preparer      String       @db.Uuid
+  employee      Employee     @relation(fields: [preparer], references: [id])
+  original      String       @unique
+  originalHash  String
+  dimensions    Json
+  final         String?      @unique
+  finalHash     String?
+  placement     Json?
+  preset        String?
+  layout        Preset?      @relation(fields: [preset], references: [key])
+  snapshot      Json?
+  successor     String?      @unique
+  replacement   Certificate? @relation("replacement", fields: [successor], references: [code])
+  previous      Certificate? @relation("replacement")
+  batch         String?
+  group         Batch?       @relation(fields: [batch], references: [key])
+  filename      String?
+  error         String?
+  events        Event[]
+  created       DateTime     @default(now())
+
+  @@unique([batch, filename])
+  @@index([state, expires])
+  @@index([created])
+  @@index([issued])
+  @@index([type])
+  @@index([graduation])
+  @@index([qualification])
+  @@index([name])
+}
+
+model Reference {
+  key        String   @id @default(uuid())
+  file       String   @unique
+  hash       String
+  dimensions Json
+  created    DateTime @default(now())
+  presets    Preset[]
+}
+
+model Preset {
+  reference  String?
+  source     Reference?    @relation(fields: [reference], references: [key])
+  key        String        @id @default(uuid())
+  name       String
+  version    Int
+  dimensions Json
+  placement  Json
+  archived   Boolean       @default(false)
+  author     String        @db.Uuid
+  employee   Employee      @relation(fields: [author], references: [id])
+  created    DateTime      @default(now())
+  updated    DateTime      @updatedAt
+  records    Certificate[]
+  batches    Batch[]
+
+  @@unique([name, version])
+}
+
+model Batch {
+  key       String        @id @default(uuid())
+  owner     String        @db.Uuid
+  employee  Employee      @relation(fields: [owner], references: [id])
+  preset    String
+  layout    Preset        @relation(fields: [preset], references: [key])
+  manifest  Json
+  confirmed Boolean       @default(false)
+  records   Certificate[]
+  created   DateTime      @default(now())
+}
+
+model Event {
+  id          String       @id @default(uuid()) @db.Uuid
+  actor       String?      @db.Uuid
+  user        Employee?    @relation(fields: [actor], references: [id])
+  action      String
+  target      String?
+  certificate Certificate? @relation(fields: [target], references: [code])
+  detail      String?
+  request     String?
+  created     DateTime     @default(now())
+
+  @@index([target, created])
+  @@index([created])
+}
+
+model Statistic {
+  day    String
+  status String
+  count  Int    @default(1)
+
+  @@id([day, status])
+}
+
+model Settings {
+  key      String  @id @default("main")
+  separate Boolean @default(true)
+  zone     String  @default("Asia/Amman")
+}

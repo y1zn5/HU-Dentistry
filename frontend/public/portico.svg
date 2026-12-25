@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 360" fill="none" stroke="#e5cb97" stroke-width="1.3">
+<defs>
+<g id="column">
+<path d="M0 147h51v6H0zM4 154h43v5H4zM6 160q0 6 5 9L7 321H4v6H0v6h51v-6h-4v-6h-3l-4-152q5-4 5-9zM10 169h30M7 321h37M5 327h41M12 174h27M9 315h33"/>
+<path d="M16 175l-3 139m9-139-1 139m7-139 1 139m5-139 3 139"/>
+</g>
+<pattern id="trim" width="12" height="8" patternUnits="userSpaceOnUse"><path d="M1 0v6h6V0"/></pattern>
+<pattern id="lines" width="6" height="7" patternUnits="userSpaceOnUse"><path d="M1 0v7" stroke-width=".6"/></pattern>
+</defs>
+<g opacity=".74">
+<path d="M12 115 315 11l303 104v6H12zM12 115h606M50 108l265-90 265 90zM80 103l235-78 235 78zM26 121v7h578v-7M33 128v14h564v-14M26 142h578v5H26z"/>
+<path d="M34 128h562v8H34z" fill="url(#trim)"/>
+<circle cx="315" cy="70" r="26"/><circle cx="315" cy="70" r="21"/>
+<path d="m300 63 15 4 15-4v14l-15 4-15-4zM315 67v14M311 61l4-8 4 8"/>
+<path d="M94 149h440v183H94z" fill="url(#lines)" opacity=".45"/>
+<use href="#column" x="39"/><use href="#column" x="139"/><use href="#column" x="239"/><use href="#column" x="340"/><use href="#column" x="440"/><use href="#column" x="540"/>
+<path d="M27 333h576v7H27zM18 340h594v8H18zM7 348h616v10H7z"/>
+</g></svg>

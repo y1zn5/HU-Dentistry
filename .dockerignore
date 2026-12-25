@@ -1,0 +1,13 @@
+*
+!package*.json
+!tsconfig.json
+!backend/
+!backend/src/**
+!backend/prisma/**
+!shared/
+!shared/**
+!frontend/
+!frontend/**
+frontend/dist
+frontend/node_modules
+backend/tests

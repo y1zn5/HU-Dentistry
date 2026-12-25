@@ -1,0 +1,89 @@
+x-node: &node
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment: &env
+    NODE_ENV: production
+    DATABASE_URL: postgresql://hu_runtime:${RUNTIME_PASSWORD:?required}@database:5432/hu
+    REDIS_URL: redis://:${REDIS_PASSWORD:?required}@redis:6379
+    KEY: ${KEY:?required}
+    MAX_MB: ${MAX_MB:-15}
+    ORIGIN: https://${DOMAIN:?required}
+    VERIFY_ORIGIN: https://${DOMAIN:?required}
+    CLAMD_HOST: ${CLAMD_HOST:-}
+    BUCKET: ${BUCKET:-}
+    AWS_REGION: ${AWS_REGION:-}
+    S3_ENDPOINT: ${S3_ENDPOINT:-}
+  volumes:
+    - files:/app/private
+  restart: unless-stopped
+  init: true
+  mem_limit: 1536m
+  security_opt: [no-new-privileges:true]
+  depends_on:
+    database:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: hu
+      POSTGRES_DB: hu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      RUNTIME_PASSWORD: ${RUNTIME_PASSWORD:?required}
+    volumes: ["pg:/var/lib/postgresql/data","./backend/prisma/runtime.sh:/docker-entrypoint-initdb.d/runtime.sh:ro"]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, pg_isready, -U, hu]
+      interval: 5s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    command: [redis-server, --appendonly, "yes", --requirepass, "${REDIS_PASSWORD:?required}", --maxmemory-policy, noeviction]
+    restart: unless-stopped
+    volumes: [cache:/data]
+    healthcheck:
+      test: ["CMD-SHELL","REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 5s
+      retries: 15
+  migrate:
+    <<: *node
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://hu:${POSTGRES_PASSWORD:?required}@database:5432/hu
+    command: [sh, -c, "npm run migrate && node_modules/.bin/prisma db execute --schema backend/prisma/schema.prisma --file backend/prisma/grants.sql"]
+  backend:
+    <<: *node
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(+!r.ok))"]
+      interval: 20s
+  worker:
+    <<: *node
+    command: [node, --import, tsx, backend/src/worker.ts]
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?required}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro","tls:/data"]
+    depends_on: [frontend,backend]
+volumes:
+  pg:
+  files:
+  cache:
+  tls:
